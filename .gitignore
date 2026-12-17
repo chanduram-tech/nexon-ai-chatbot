@@ -1,0 +1,56 @@
+# Secrets — never commit these
+.env
+.streamlit/secrets.toml
+
+# Python
+venv/
+venv_broken_*/
+__pycache__/
+*.pyc
+
+# App data
+chat_history.db
+generated_media/
+
+# Secrets
+.env
+.env.*
+
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Private chat history
+chat_history.db
+chat_history.json
+
+# Temporary files
+*.log
+.DS_Store
+
+# Generated images and model files
+generated_images/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# Large AI models and downloaded checkpoints
+models/
+*.bin
+*.safetensors
+*.onnx
+
+# Generated content
+generated_images/
+generated_media/
+
+# Local data and secrets
+.env
+.env.*
+!.env.example
+chat_history.db
+chat_history.json
+.env.example

@@ -1,0 +1,33 @@
+# Ram's Nexon AI - dependencies
+# Install everything:  pip install -r requirements.txt
+
+# --- core (required) ---
+streamlit>=1.41
+requests>=2.31
+pandas>=2.0
+pillow>=10.0
+
+# --- Google Gemini (required for the main engine) ---
+# Drives text, live Google Search grounding, image generation,
+# speech synthesis and speech transcription from one API key.
+google-genai>=1.0.0
+
+# --- local fallback engine (works with no internet) ---
+ollama>=0.3.0
+
+# --- video rendering (required for real .mp4 output) ---
+# Without these the app still works but falls back to animated GIF.
+# imageio-ffmpeg also supplies the ffmpeg used to mix in narration.
+numpy>=1.24
+imageio>=2.31
+imageio-ffmpeg>=0.4.9
+
+# --- document upload support (optional, degrades gracefully) ---
+pymupdf>=1.23          # PDF text extraction
+python-docx>=1.1       # .docx
+python-pptx>=0.6.23    # .pptx
+openpyxl>=3.1          # .xlsx
+
+# --- voice (optional but recommended) ---
+streamlit-mic-recorder>=0.0.8   # microphone capture + browser fallback
+pyttsx3>=2.90                   # offline text-to-speech fallback

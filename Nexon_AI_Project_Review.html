@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ram's Nexon AI — Project Review</title>
+<style>
+  :root{
+    --ink:#0B1020;
+    --panel:#18203C;
+    --cyan:#4DD0E1;
+    --amber:#FFB74D;
+    --light:#F7F8FC;
+    --text:#1B2340;
+    --muted:#5C688C;
+    --line:#DDE2F0;
+    --white:#E8ECF8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:#2A3050;
+    font-family:Calibri,Arial,sans-serif;
+    color:var(--text);
+    display:flex;flex-direction:column;align-items:center;
+    padding:28px 12px 90px;
+  }
+  .slide{
+    width:1280px;height:720px;
+    background:var(--light);
+    position:relative;overflow:hidden;
+    margin-bottom:28px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+    padding:58px 68px;
+    display:flex;flex-direction:column;
+  }
+  .slide.dark{background:var(--ink);color:var(--white)}
+  .slide.dark h1,.slide.dark h2{color:#fff}
+
+  h1{font-family:Cambria,Georgia,serif;font-size:56px;line-height:1.08;letter-spacing:-.5px}
+  h2{font-family:Cambria,Georgia,serif;font-size:40px;line-height:1.12;color:var(--ink);margin-bottom:6px}
+  .kicker{
+    font-size:13px;letter-spacing:2.6px;text-transform:uppercase;
+    color:var(--muted);font-weight:bold;margin-bottom:14px;
+  }
+  .slide.dark .kicker{color:var(--cyan)}
+  .lede{font-size:17px;color:var(--muted);max-width:920px;margin-bottom:26px;line-height:1.5}
+  .slide.dark .lede{color:#9FB0D8}
+
+  .body{flex:1;display:flex;flex-direction:column;justify-content:center}
+
+  .num{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--ink);color:var(--cyan);
+    font-weight:bold;font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .dot{
+    width:38px;height:38px;border-radius:50%;
+    background:rgba(77,208,225,.16);color:#12657A;
+    font-size:19px;display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;box-shadow:0 3px 10px rgba(27,35,64,.05);
+  }
+  .card h3{font-size:19px;margin-bottom:7px;color:var(--ink)}
+  .card p{font-size:14.5px;color:var(--muted);line-height:1.52}
+  .card .row{display:flex;gap:13px;align-items:center;margin-bottom:9px}
+
+  .callout{
+    background:var(--ink);color:var(--white);
+    border-radius:12px;padding:22px 26px;margin-top:22px;
+  }
+  .callout .q{font-family:Cambria,Georgia,serif;font-size:21px;line-height:1.42;color:#fff}
+  .callout .q b{color:var(--cyan)}
+
+  /* layered architecture */
+  .layer{
+    display:flex;align-items:center;gap:18px;
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:12px 20px;margin-bottom:9px;
+  }
+  .layer .tag{
+    width:186px;flex-shrink:0;font-size:12px;font-weight:bold;
+    letter-spacing:1.4px;text-transform:uppercase;color:var(--ink);
+  }
+  .layer .what{font-size:14.5px;color:var(--muted);line-height:1.45}
+  .layer.accent{background:var(--ink);border-color:var(--ink)}
+  .layer.accent .tag{color:var(--cyan)}
+  .layer.accent .what{color:#C6D2F0}
+
+  /* pipeline */
+  .pipe{display:flex;align-items:stretch;gap:0;margin-top:6px}
+  .step{flex:1;display:flex;flex-direction:column;gap:9px;padding:0 12px;position:relative}
+  .step:not(:last-child):after{
+    content:"";position:absolute;right:-7px;top:16px;
+    width:14px;height:2px;background:#C3CBE2;
+  }
+  .step .num{margin:0 auto}
+  .step h4{font-size:14.5px;text-align:center;color:var(--ink);line-height:1.3}
+  .step p{font-size:12.5px;text-align:center;color:var(--muted);line-height:1.42}
+
+  /* chains */
+  .chain{margin-bottom:13px}
+  .chain .label{font-size:13px;font-weight:bold;color:var(--ink);margin-bottom:7px;letter-spacing:.3px}
+  .hops{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .hop{
+    background:#fff;border:1px solid var(--line);border-radius:20px;
+    padding:6px 15px;font-size:13.5px;color:var(--text);
+  }
+  .hop.first{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:bold}
+  .hop.last{border-color:var(--amber);background:#FFF6E8;color:#7A4E06}
+  .arrow{color:#A7B1CE;font-size:15px}
+
+  /* stack chips */
+  .stackrow{display:flex;gap:16px;align-items:flex-start;margin-bottom:15px}
+  .stackrow .cat{
+    width:150px;flex-shrink:0;font-size:12.5px;font-weight:bold;
+    text-transform:uppercase;letter-spacing:1.2px;color:var(--ink);padding-top:7px;
+  }
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    background:#fff;border:1px solid var(--line);border-radius:7px;
+    padding:6px 13px;font-size:13.5px;color:var(--text);
+  }
+  .chip b{color:var(--ink)}
+
+  /* stats */
+  .stats{display:flex;gap:34px;margin-top:4px}
+  .stat .big{font-family:Cambria,Georgia,serif;font-size:60px;line-height:1;color:var(--cyan)}
+  .stat .cap{font-size:13px;color:#9FB0D8;margin-top:6px;letter-spacing:.4px}
+
+  .checks{display:flex;flex-direction:column;gap:9px}
+  .check{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.5}
+  .check .mk{font-size:15px;flex-shrink:0;width:20px}
+  .ok .mk{color:#1B8A5A}
+  .part .mk{color:#B87A0B}
+  .check span.t{color:var(--muted)}
+  .check span.t b{color:var(--text)}
+
+  .footer{
+    position:absolute;left:68px;right:68px;bottom:24px;
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11.5px;color:#9BA5C2;letter-spacing:.6px;
+  }
+  .slide.dark .footer{color:#6C7AA5}
+
+  .titlemeta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+  .titlemeta .m{
+    border:1px solid #33406B;border-radius:20px;padding:7px 17px;
+    font-size:13.5px;color:#B9C6EC;
+  }
+  .orb{
+    position:absolute;right:-130px;top:-130px;
+    width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle,rgba(77,208,225,.22) 0%,rgba(77,208,225,0) 68%);
+  }
+  .orb2{
+    position:absolute;left:-160px;bottom:-190px;
+    width:460px;height:460px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,183,77,.13) 0%,rgba(255,183,77,0) 68%);
+  }
+
+  .nav{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:rgba(11,16,32,.93);color:#fff;border-radius:24px;
+    padding:9px 20px;font-size:13px;display:flex;gap:16px;align-items:center;
+    box-shadow:0 6px 22px rgba(0,0,0,.4);
+  }
+  .nav button{
+    background:#2C3A66;color:#fff;border:0;border-radius:14px;
+    padding:5px 13px;font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .nav button:hover{background:#3D4E85}
+
+  @media print{
+    body{background:#fff;padding:0;display:block}
+    .slide{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+    .nav{display:none}
+    @page{size:1280px 720px;margin:0}
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 ─ TITLE -->
+<section class="slide dark">
+  <div class="orb"></div><div class="orb2"></div>
+  <div class="body">
+    <div class="kicker">Minor Project · Review Presentation</div>
+    <h1>Ram's Nexon AI</h1>
+    <div class="lede" style="font-size:21px;margin-top:16px;max-width:860px;">
+      A multi-modal conversational assistant with live web grounding, verifiable
+      citations, and generative image, speech and video — engineered to degrade
+      gracefully to fully offline operation.
+    </div>
+    <div class="titlemeta">
+      <div class="m">Python 3.12 · Streamlit</div>
+      <div class="m">Google Gemini + Veo</div>
+      <div class="m">Ollama · phi3:mini</div>
+      <div class="m">Single-file · ~6,900 LOC</div>
+    </div>
+  </div>
+  <div class="footer"><span>Ram's Nexon AI</span><span>01</span></div>
+</section>
+
+<!-- 2 ─ PROBLEM -->
+<section class="slide">
+  <div class="kicker">Problem Statement</div>
+  <h2>A local model that could not know today</h2>
+  <div class="lede">
+    The project began as a chatbot running Ollama with <b>phi3:mini</b>, a 3.8-billion
+    parameter model executing on a consumer laptop CPU. It worked — and four hard
+    limits made it unusable for real questions.
+  </div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <div class="row"><div class="dot">📅</div><h3>Frozen knowledge</h3></div>
+        <p>Training data ended in 2023. Any question about the current year was
+        answered confidently and wrongly, with no mechanism to detect its own
+        staleness.</p>
+      </div>
+      <div class="card">
+        <div class="row"><div class="dot">🔍</div><h3>No verifiability</h3></div>
+        <p>Answers could not be traced to a source. For an academic or
+        professional user, an unattributable answer is not usable output.</p>
+      </div>
+      <div class="card">
+        <div class="row"><div class="dot">💬</div><h3>Text only</h3></div>
+        <p>No image generation, no speech in or out, no video. A single modality
+        in a domain where users increasingly expect several.</p>
+      </div>
+      <div class="card">
+        <div class="row"><div class="dot">🔌</div><h3>Hardware and cost floor</h3></div>
+        <p>Any fix had to keep running on commodity hardware and stay usable with
+        no paid subscription — so "call a bigger cloud model" was not a
+        complete answer.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <div class="q">How do you build one assistant that is <b>factually current</b>,
+      <b>verifiable</b> and <b>multi-modal</b> — while still working offline, on a
+      laptop, with no paid tier?</div>
+    </div>
+  </div>
+  <div class="footer"><span>Problem Statement</span><span>02</span></div>
+</section>
+
+<!-- 3 ─ ARRIVING AT THE SOLUTION -->
+<section class="slide">
+  <div class="kicker">Methodology</div>
+  <h2>How we arrived at the solution</h2>
+  <div class="lede">
+    The design was not chosen up front. Each decision came from a measured failure
+    of the version before it.
+  </div>
+  <div class="body">
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="layer">
+        <div class="num" style="margin-right:4px">1</div>
+        <div class="what"><b style="color:var(--ink)">Tried a keyless architecture first.</b>
+        DuckDuckGo and Wikipedia scraping for facts, Pollinations.ai for images. It
+        ran with zero credentials — but HTML scraping broke whenever a results page
+        changed, and quality had a low ceiling.</div>
+      </div>
+      <div class="layer">
+        <div class="num" style="margin-right:4px">2</div>
+        <div class="what"><b style="color:var(--ink)">Diagnosed the real cause.</b>
+        The accuracy failure was not model size, it was the absence of
+        <i>grounding</i>. That reframed the goal from "a bigger local model" to
+        "retrieval attached to generation".</div>
+      </div>
+      <div class="layer">
+        <div class="num" style="margin-right:4px">3</div>
+        <div class="what"><b style="color:var(--ink)">Adopted Gemini as the primary engine.</b>
+        One API key supplies grounded search with real citations, image generation,
+        text-to-speech, speech-to-text and video — collapsing five integrations
+        into one.</div>
+      </div>
+      <div class="layer">
+        <div class="num" style="margin-right:4px">4</div>
+        <div class="what"><b style="color:var(--ink)">Kept the local model instead of deleting it.</b>
+        phi3:mini became a deliberate fallback, which is what makes offline
+        operation and graceful degradation possible rather than aspirational.</div>
+      </div>
+      <div class="layer accent">
+        <div class="num" style="margin-right:4px;background:var(--cyan);color:var(--ink)">5</div>
+        <div class="what"><b style="color:#fff">Turned two measured constraints into design.</b>
+        A live quota error revealed the free tier is 20 requests/day <i>per model</i> —
+        so the app rotates models. And a side-by-side test showed rendering at
+        1.6 MP then upscaling beats requesting 4K directly — so the image pipeline
+        has two stages.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Methodology</span><span>03</span></div>
+</section>
+
+<!-- 4 ─ ARCHITECTURE -->
+<section class="slide">
+  <div class="kicker">System Design</div>
+  <h2>Layered architecture</h2>
+  <div class="lede">
+    Seven layers. The engine-abstraction layer is the keystone: every capability is
+    reached through one interface, so a provider can be swapped without touching
+    the UI or the orchestration logic.
+  </div>
+  <div class="body">
+    <div class="layer">
+      <div class="tag">Presentation</div>
+      <div class="what">Streamlit UI — Chat · Studio · Stats · Tools tabs, sidebar engine and voice controls, streamed token rendering</div>
+    </div>
+    <div class="layer">
+      <div class="tag">Orchestration</div>
+      <div class="what">Intent classification · slash-command parser (<code>/image /video /search</code>) · quota-aware engine router</div>
+    </div>
+    <div class="layer accent">
+      <div class="tag">Engine abstraction</div>
+      <div class="what"><code>stream_answer(backend, model, messages, …)</code> — one generator interface over every provider</div>
+    </div>
+    <div class="layer">
+      <div class="tag">Capability services</div>
+      <div class="what">Grounded text · image generation + 4K upscale · text-to-speech · speech-to-text · video synthesis</div>
+    </div>
+    <div class="layer accent">
+      <div class="tag">Resilience</div>
+      <div class="what">Per-model quota tracker · automatic model rotation · ordered fallback chains · honest failure labelling</div>
+    </div>
+    <div class="layer">
+      <div class="tag">Providers</div>
+      <div class="what">Gemini API · Veo · Ollama phi3:mini (local) · Pollinations · DuckDuckGo / Wikipedia</div>
+    </div>
+    <div class="layer">
+      <div class="tag">Persistence</div>
+      <div class="what">SQLite <code>chat_history.db</code> — messages, media and sources per turn · <code>generated_media/</code> on disk · <code>.env</code> configuration</div>
+    </div>
+  </div>
+  <div class="footer"><span>Architecture</span><span>04</span></div>
+</section>
+
+<!-- 5 ─ WORKFLOW -->
+<section class="slide">
+  <div class="kicker">Workflow</div>
+  <h2>Lifecycle of a single request</h2>
+  <div class="lede">
+    Eight stages from keystroke to rendered answer. Stages 3 and 6 are where the
+    resilience layer intervenes.
+  </div>
+  <div class="body">
+    <div class="pipe">
+      <div class="step">
+        <div class="num">1</div><h4>Input</h4>
+        <p>Typed text, microphone capture, or an uploaded PDF / DOCX / XLSX</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div><h4>Parse</h4>
+        <p>Intent classified; slash commands extracted and given safe defaults</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div><h4>Route</h4>
+        <p>Engine selected, skipping any model already known to be out of quota</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div><h4>Ground</h4>
+        <p>Google Search executed inside the model; citations returned with the text</p>
+      </div>
+    </div>
+    <div class="pipe" style="margin-top:26px">
+      <div class="step">
+        <div class="num">5</div><h4>Stream</h4>
+        <p>Tokens rendered as they arrive, so the reply is readable while generating</p>
+      </div>
+      <div class="step">
+        <div class="num">6</div><h4>Enrich</h4>
+        <p>Auto-illustration and voice-over — gated on the turn having succeeded</p>
+      </div>
+      <div class="step">
+        <div class="num">7</div><h4>Persist</h4>
+        <p>Turn, media paths and sources written to SQLite; files kept on disk</p>
+      </div>
+      <div class="step">
+        <div class="num">8</div><h4>Render</h4>
+        <p>Answer, numbered citations and media cards with deferred downloads</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Workflow</span><span>05</span></div>
+</section>
+
+<!-- 6 ─ TECH STACK -->
+<section class="slide">
+  <div class="kicker">Implementation</div>
+  <h2>Technology stack</h2>
+  <div class="lede">
+    Every version below is the one actually installed and verified in the project
+    virtual environment.
+  </div>
+  <div class="body">
+    <div class="stackrow">
+      <div class="cat">Core</div>
+      <div class="chips">
+        <div class="chip"><b>Python</b> 3.12</div>
+        <div class="chip"><b>Streamlit</b> 1.62</div>
+        <div class="chip"><b>SQLite</b> 3</div>
+        <div class="chip"><b>requests</b></div>
+      </div>
+    </div>
+    <div class="stackrow">
+      <div class="cat">AI &amp; generative</div>
+      <div class="chips">
+        <div class="chip"><b>google-genai</b> 2.19</div>
+        <div class="chip">Gemini — text + Search grounding</div>
+        <div class="chip">Gemini — image</div>
+        <div class="chip">Gemini — TTS / STT</div>
+        <div class="chip"><b>Veo</b> — text-to-video</div>
+      </div>
+    </div>
+    <div class="stackrow">
+      <div class="cat">Local / offline</div>
+      <div class="chips">
+        <div class="chip"><b>Ollama</b></div>
+        <div class="chip">phi3:mini — 3.8B</div>
+        <div class="chip">pyttsx3 — offline speech</div>
+        <div class="chip">DuckDuckGo · Wikipedia</div>
+        <div class="chip">Pollinations.ai</div>
+      </div>
+    </div>
+    <div class="stackrow">
+      <div class="cat">Media pipeline</div>
+      <div class="chips">
+        <div class="chip"><b>Pillow</b> 12.3 — Lanczos, UnsharpMask</div>
+        <div class="chip"><b>NumPy</b> 2.5</div>
+        <div class="chip"><b>imageio</b> 2.37</div>
+        <div class="chip"><b>imageio-ffmpeg</b> 0.6</div>
+      </div>
+    </div>
+    <div class="stackrow">
+      <div class="cat">Document intake</div>
+      <div class="chips">
+        <div class="chip">PyMuPDF</div>
+        <div class="chip">python-docx</div>
+        <div class="chip">python-pptx</div>
+        <div class="chip">openpyxl</div>
+        <div class="chip">pandas</div>
+      </div>
+    </div>
+    <div class="stackrow" style="margin-bottom:0">
+      <div class="cat">Deployment</div>
+      <div class="chips">
+        <div class="chip">PowerShell bootstrap — <b>setup_and_run.ps1</b></div>
+        <div class="chip">venv auto-rebuild</div>
+        <div class="chip"><code>.env</code> secret loading</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Technology Stack</span><span>06</span></div>
+</section>
+
+<!-- 7 ─ CHALLENGES -->
+<section class="slide">
+  <div class="kicker">Engineering</div>
+  <h2>Three problems worth the write-up</h2>
+  <div class="lede">
+    Each of these was diagnosed from observed behaviour, not anticipated in design.
+  </div>
+  <div class="body">
+    <div class="grid3">
+      <div class="card">
+        <div class="row"><div class="dot">⏳</div><h3>The quota cliff</h3></div>
+        <p style="margin-bottom:9px"><b style="color:var(--text)">Problem.</b> A live
+        HTTP 429 revealed the free tier allows only 20 requests per day — and one
+        chat turn can silently spend three or four across different models.</p>
+        <p><b style="color:var(--text)">Solution.</b> The quota is counted
+        <i>per model</i>, so exhaustion is tracked per model in a cache that
+        survives Streamlit's re-execution, and the router rotates to a model with
+        allowance left. Rotation is blocked once tokens have reached the page, to
+        avoid splicing two answers together.</p>
+      </div>
+      <div class="card">
+        <div class="row"><div class="dot">🖼️</div><h3>4K that actually looks 4K</h3></div>
+        <p style="margin-bottom:9px"><b style="color:var(--text)">Problem.</b> Asking
+        a generator directly for 3840×2160 produced <i>worse</i> images — global
+        coherence collapses and structures duplicate above roughly 1.6 megapixels.</p>
+        <p><b style="color:var(--text)">Solution.</b> Two stages: render at ≤1.6 MP,
+        then Lanczos resample with an unsharp mask. The target is treated as a
+        <i>pixel budget</i> rather than a frame, so a portrait request returns a
+        portrait image instead of being letterboxed into a landscape one.</p>
+      </div>
+      <div class="card">
+        <div class="row"><div class="dot">🎬</div><h3>Video without a budget</h3></div>
+        <p style="margin-bottom:9px"><b style="color:var(--text)">Problem.</b> Veo
+        produces genuine motion video, but it is billed per second and absent from
+        the free tier, so it cannot be the only path.</p>
+        <p><b style="color:var(--text)">Solution.</b> Veo is attempted first. On
+        refusal the app renders locally — AI-generated scene frames, Ken Burns
+        motion, crossfades, captions, and an optional voice-over muxed with ffmpeg —
+        and states in the reply <i>why</i> it fell back, never silently.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Engineering Challenges</span><span>07</span></div>
+</section>
+
+<!-- 8 ─ RESILIENCE -->
+<section class="slide">
+  <div class="kicker">Design Principle</div>
+  <h2>Graceful degradation, end to end</h2>
+  <div class="lede">
+    No single dependency can take the application down. Every capability has an
+    ordered chain ending in something that needs no key and no internet.
+  </div>
+  <div class="body">
+    <div class="chain">
+      <div class="label">TEXT</div>
+      <div class="hops">
+        <div class="hop first">Gemini 2.5 Flash</div><span class="arrow">→</span>
+        <div class="hop">2.0 Flash</div><span class="arrow">→</span>
+        <div class="hop">Flash Lite</div><span class="arrow">→</span>
+        <div class="hop">1.5 Flash</div><span class="arrow">→</span>
+        <div class="hop last">Ollama phi3:mini · local</div>
+      </div>
+    </div>
+    <div class="chain">
+      <div class="label">SEARCH &amp; CITATIONS</div>
+      <div class="hops">
+        <div class="hop first">Gemini Google Search grounding</div><span class="arrow">→</span>
+        <div class="hop last">DuckDuckGo + Wikipedia scrape · keyless</div>
+      </div>
+    </div>
+    <div class="chain">
+      <div class="label">IMAGE</div>
+      <div class="hops">
+        <div class="hop first">Gemini native image</div><span class="arrow">→</span>
+        <div class="hop">Imagen</div><span class="arrow">→</span>
+        <div class="hop last">Pollinations.ai · keyless</div>
+      </div>
+    </div>
+    <div class="chain">
+      <div class="label">VIDEO</div>
+      <div class="hops">
+        <div class="hop first">Veo — real motion synthesis</div><span class="arrow">→</span>
+        <div class="hop last">Local cinematic renderer · imageio + ffmpeg</div>
+      </div>
+    </div>
+    <div class="chain" style="margin-bottom:0">
+      <div class="label">VOICE</div>
+      <div class="hops">
+        <div class="hop first">Gemini neural TTS · 8 voices</div><span class="arrow">→</span>
+        <div class="hop last">pyttsx3 · offline system voice</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:20px;padding:16px 24px">
+      <div class="q" style="font-size:18px">A downgrade is always <b>labelled in the reply</b> —
+      a silent fallback to a model whose knowledge ends in 2023 would be
+      indistinguishable from a wrong answer.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Resilience</span><span>08</span></div>
+</section>
+
+<!-- 9 ─ RESULTS -->
+<section class="slide">
+  <div class="kicker">Results</div>
+  <h2>Current status, measured honestly</h2>
+  <div class="lede">
+    Verified against files the application actually produced on disk, not against
+    intended behaviour.
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:26px;align-items:start">
+      <div>
+        <div style="font-size:12.5px;font-weight:bold;letter-spacing:1.4px;color:var(--ink);margin-bottom:12px">WORKING</div>
+        <div class="checks">
+          <div class="check ok"><span class="mk">✔</span><span class="t"><b>Grounded text</b> with live Google Search and numbered citations</span></div>
+          <div class="check ok"><span class="mk">✔</span><span class="t"><b>Neural voice-over</b> — Gemini TTS, WAV output verified</span></div>
+          <div class="check ok"><span class="mk">✔</span><span class="t"><b>Speech-to-text</b> input from microphone capture</span></div>
+          <div class="check ok"><span class="mk">✔</span><span class="t"><b>Image generation</b> with the two-stage 4K upscale pipeline</span></div>
+          <div class="check ok"><span class="mk">✔</span><span class="t"><b>Video rendering</b> with narration muxed via ffmpeg</span></div>
+          <div class="check ok"><span class="mk">✔</span><span class="t"><b>Quota-aware routing</b> with automatic model rotation</span></div>
+          <div class="check ok"><span class="mk">✔</span><span class="t"><b>Offline fallback</b> to the local model, clearly labelled</span></div>
+          <div class="check ok"><span class="mk">✔</span><span class="t"><b>Persistence</b> — turns, media and sources in SQLite</span></div>
+        </div>
+        <div style="font-size:12.5px;font-weight:bold;letter-spacing:1.4px;color:var(--ink);margin:20px 0 12px">CONSTRAINED BY ACCOUNT TIER</div>
+        <div class="checks">
+          <div class="check part"><span class="mk">◑</span><span class="t"><b>Imagen and Veo</b> require billing to be enabled; the fallback chains cover both</span></div>
+          <div class="check part"><span class="mk">◑</span><span class="t"><b>Veo caps at 1080p</b> — 4K applies to images only</span></div>
+        </div>
+      </div>
+      <div style="background:var(--ink);border-radius:14px;padding:28px 30px;position:relative;overflow:hidden">
+        <div class="orb" style="right:-190px;top:-190px;width:380px;height:380px"></div>
+        <div style="font-size:12.5px;font-weight:bold;letter-spacing:1.6px;color:var(--cyan);margin-bottom:22px">BY THE NUMBERS</div>
+        <div class="stats" style="flex-direction:column;gap:22px">
+          <div class="stat"><div class="big">~6,900</div><div class="cap">lines in a single reviewable module</div></div>
+          <div class="stat"><div class="big">5</div><div class="cap">generative capabilities behind one interface</div></div>
+          <div class="stat"><div class="big">0</div><div class="cap">keys required to boot and run</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Results</span><span>09</span></div>
+</section>
+
+<!-- 10 ─ FUTURE + CONCLUSION -->
+<section class="slide dark">
+  <div class="orb"></div><div class="orb2"></div>
+  <div class="kicker">Conclusion</div>
+  <h2 style="font-size:40px">What it demonstrates, and what comes next</h2>
+  <div class="lede" style="margin-top:12px;max-width:1000px">
+    The result is not a wrapper around one API. It is an orchestration layer in
+    which providers are interchangeable, failure is expected and handled, and the
+    user is told the truth about which engine answered.
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:22px">
+      <div>
+        <div style="font-size:12.5px;font-weight:bold;letter-spacing:1.6px;color:var(--cyan);margin-bottom:14px">FUTURE SCOPE</div>
+        <div class="checks">
+          <div class="check"><span class="mk" style="color:var(--cyan)">→</span><span class="t" style="color:#B9C6EC"><b style="color:#fff">A third engine</b> behind the same abstraction, to prove provider independence</span></div>
+          <div class="check"><span class="mk" style="color:var(--cyan)">→</span><span class="t" style="color:#B9C6EC"><b style="color:#fff">Retrieval over user documents</b> with a vector store, for private-corpus grounding</span></div>
+          <div class="check"><span class="mk" style="color:var(--cyan)">→</span><span class="t" style="color:#B9C6EC"><b style="color:#fff">Billing-enabled Veo</b> for true text-to-video in place of the local renderer</span></div>
+          <div class="check"><span class="mk" style="color:var(--cyan)">→</span><span class="t" style="color:#B9C6EC"><b style="color:#fff">Bidirectional live audio</b> for real-time spoken conversation</span></div>
+          <div class="check"><span class="mk" style="color:var(--cyan)">→</span><span class="t" style="color:#B9C6EC"><b style="color:#fff">Multi-user deployment</b> with authentication and hosted storage</span></div>
+        </div>
+      </div>
+      <div style="border:1px solid #2B3760;border-radius:14px;padding:24px 26px">
+        <div style="font-size:12.5px;font-weight:bold;letter-spacing:1.6px;color:var(--amber);margin-bottom:14px">WHAT WE LEARNED</div>
+        <div class="checks">
+          <div class="check"><span class="mk" style="color:var(--amber)">•</span><span class="t" style="color:#B9C6EC">Accuracy came from <b style="color:#fff">grounding</b>, not from a larger model.</span></div>
+          <div class="check"><span class="mk" style="color:var(--amber)">•</span><span class="t" style="color:#B9C6EC">A read of the <b style="color:#fff">error payload</b> explained more than a week of guessing — the quota shape was in the response all along.</span></div>
+          <div class="check"><span class="mk" style="color:var(--amber)">•</span><span class="t" style="color:#B9C6EC">Constraints are <b style="color:#fff">design inputs</b>. "Per model" turned a hard limit into a routing strategy.</span></div>
+          <div class="check"><span class="mk" style="color:var(--amber)">•</span><span class="t" style="color:#B9C6EC">A fallback is only trustworthy if it is <b style="color:#fff">visible</b> to the user.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Ram's Nexon AI · Thank you</span><span>10</span></div>
+</section>
+
+<div class="nav">
+  <button onclick="go(-1)">◀ Prev</button>
+  <span id="pos">1 / 10</span>
+  <button onclick="go(1)">Next ▶</button>
+  <button onclick="window.print()">Print / PDF</button>
+</div>
+
+<script>
+  var slides = document.querySelectorAll('.slide');
+  var at = 0;
+  function show(i){
+    at = Math.max(0, Math.min(slides.length - 1, i));
+    slides[at].scrollIntoView({behavior:'smooth', block:'center'});
+    document.getElementById('pos').textContent = (at + 1) + ' / ' + slides.length;
+  }
+  function go(d){ show(at + d); }
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'PageUp')                   { e.preventDefault(); go(-1); }
+    if (e.key === 'Home') { e.preventDefault(); show(0); }
+    if (e.key === 'End')  { e.preventDefault(); show(slides.length - 1); }
+  });
+  // Keep the counter honest when the user simply scrolls.
+  window.addEventListener('scroll', function(){
+    var mid = window.scrollY + window.innerHeight / 2;
+    for (var i = 0; i < slides.length; i++){
+      var box = slides[i];
+      var top = box.offsetTop, bottom = top + box.offsetHeight;
+      if (mid >= top && mid < bottom){
+        at = i;
+        document.getElementById('pos').textContent = (i + 1) + ' / ' + slides.length;
+        break;
+      }
+    }
+  });
+</script>
+</body>
+</html>
